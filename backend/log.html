@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدخول | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            position:relative;
+            overflow:hidden;
+        }
+        body::before {
+            content:'';
+            position:absolute;
+            top:-50%;left:-50%;
+            width:200%;height:200%;
+            background:conic-gradient(from 0deg, transparent, rgba(212,175,55,0.05), transparent, rgba(212,175,55,0.05), transparent);
+            animation:rotateGlow 20s linear infinite;
+            z-index:0;
+        }
+        @keyframes rotateGlow { 0%{transform:rotate(0deg);}100%{transform:rotate(360deg);} }
+        body::after {
+            content:'';
+            position:absolute;
+            bottom:-100px;right:-100px;
+            width:500px;height:500px;
+            background:radial-gradient(circle, rgba(212,175,55,0.15), transparent 70%);
+            border-radius:50%;
+            z-index:0;
+        }
+        .login-card {
+            position:relative;
+            z-index:1;
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px) saturate(180%);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:45px 35px 40px;
+            max-width:420px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+            transition:transform 0.3s ease;
+        }
+        .login-card:hover { transform:scale(1.01); }
+        .header-icon { text-align:center; margin-bottom:5px; }
+        .header-icon span { font-size:52px; display:inline-block; background:linear-gradient(135deg,#f6e6b0,#d4af37); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; filter:drop-shadow(0 0 20px rgba(212,175,55,0.3)); }
+        h2 { text-align:center; color:#f5e6c8; font-size:30px; font-weight:700; letter-spacing:1px; margin-bottom:4px; text-shadow:0 0 20px rgba(212,175,55,0.2); }
+        .subtitle { text-align:center; color:rgba(212,175,55,0.6); font-size:13px; letter-spacing:3px; text-transform:uppercase; font-weight:300; margin-bottom:30px; border-bottom:1px solid rgba(212,175,55,0.15); padding-bottom:18px; }
+        .field-group { margin-bottom:18px; }
+        .field-group label { display:block; color:rgba(245,230,200,0.85); font-size:14px; font-weight:500; letter-spacing:0.3px; margin-bottom:6px; }
+        .field-group input {
+            width:100%;
+            padding:14px 18px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(212,175,55,0.2);
+            border-radius:40px;
+            color:#f5e6c8;
+            font-size:15px;
+            transition:all 0.3s ease;
+            outline:none;
+            backdrop-filter:blur(5px);
+        }
+        .field-group input::placeholder { color:rgba(255,255,255,0.25); font-weight:300; font-size:14px; }
+        .field-group input:focus { border-color:#d4af37; background:rgba(255,255,255,0.10); box-shadow:0 0 20px rgba(212,175,55,0.08); }
+        .btn-gold {
+            width:100%;
+            padding:18px 20px;
+            background:linear-gradient(135deg,#d4af37,#f6e6b0,#d4af37);
+            border:none;
+            border-radius:60px;
+            color:#1a0b0e;
+            font-size:18px;
+            font-weight:700;
+            cursor:pointer;
+            margin-top:15px;
+            transition:all 0.4s ease;
+            box-shadow:0 10px 25px -5px rgba(212,175,55,0.3);
+        }
+        .btn-gold:hover { transform:translateY(-4px); box-shadow:0 20px 35px -5px rgba(212,175,55,0.5); letter-spacing:1.5px; }
+        .btn-gold:active { transform:scale(0.97); }
+        .back-link { display:block; text-align:center; margin-top:25px; color:rgba(212,175,55,0.5); text-decoration:none; font-size:14px; transition:all 0.3s ease; border-bottom:1px solid transparent; padding-bottom:4px; }
+        .back-link:hover { color:#f6e6b0; border-bottom-color:#d4af37; }
+        .register-link { display:block; text-align:center; margin-top:15px; color:#d4af37; text-decoration:none; font-weight:600; }
+        .register-link:hover { text-decoration:underline; }
+        .footer-glow { text-align:center; margin-top:22px; color:rgba(255,215,0,0.10); font-size:10px; letter-spacing:8px; }
+        @media (max-width:480px) { .login-card { padding:30px 20px 30px; border-radius:32px; } h2 { font-size:24px; } .header-icon span { font-size:40px; } .field-group input { padding:12px 16px; font-size:14px; } .btn-gold { font-size:16px; padding:16px; } }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <div class="header-icon"><span>🔐</span></div>
+    <h2>الدخول للحساب</h2>
+    <p class="subtitle">✦ مرحباً بعودتك ✦</p>
+
+    <form>
+        <div class="field-group">
+            <label>📱 رقم الهاتف</label>
+            <input type="tel" placeholder="09xxxxxxxx" id="loginPhone" required>
+        </div>
+        <div class="field-group">
+            <label>🔒 كلمة المرور</label>
+            <input type="password" placeholder="********" id="loginPassword" required>
+        </div>
+        <button type="submit" class="btn-gold" id="loginBtn">🚀 دخول</button>
+    </form>
+
+    <a href="reg.html" class="register-link">ليس لديك حساب؟ سجل الآن</a>
+    <a href="app.html" class="back-link">← العودة للرئيسية</a>
+    <div class="footer-glow">✦ ✦ ✦</div>
+</div>
+
+<script>
+    document.getElementById('loginBtn').addEventListener('click', async function(e) {
+        e.preventDefault();
+        const phone = document.getElementById('loginPhone').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+
+        if (!phone || !password) {
+            alert('❌ الرجاء إدخال رقم الهاتف وكلمة المرور');
+            return;
+        }
+
+        try {
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone, password })
+            });
+            const result = await response.json();
+            alert(result.message);
+            if (response.ok && result.redirect) {
+                window.location.href = result.redirect;
+            }
+        } catch (error) {
+            alert('❌ فشل الاتصال بالخادم');
+            console.error(error);
+        }
+    });
+</script>
+</body>
+</html>

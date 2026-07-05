@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل الطلب | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+        .container {
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:30px;
+            max-width:600px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+        }
+        h2 { color:#f5e6c8; text-align:center; margin-bottom:20px; }
+        .detail-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05); color:rgba(255,255,255,0.7); }
+        .detail-row .label { color:rgba(255,255,255,0.4); }
+        .detail-row .value { color:#f5e6c8; font-weight:500; }
+        .back-link { display:block; text-align:center; margin-top:20px; color:rgba(212,175,55,0.5); text-decoration:none; }
+        .back-link:hover { color:#f6e6b0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>📋 تفاصيل الطلب</h2>
+    <div id="details"></div>
+    <a href="orders.html" class="back-link">← العودة للطلبات</a>
+</div>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('order_id');
+
+    async function loadDetails() {
+        try {
+            const res = await fetch(`/get_order_details/${orderId}`);
+            const order = await res.json();
+            if (order.error) { alert(order.error); return; }
+            document.getElementById('details').innerHTML = `
+                <div class="detail-row"><span class="label">رقم الطلب</span><span class="value">#${order.id}</span></div>
+                <div class="detail-row"><span class="label">البائع</span><span class="value">${order.seller} (${order.seller_phone})</span></div>
+                <div class="detail-row"><span class="label">التاريخ</span><span class="value">${order.created_at}</span></div>
+                <div class="detail-row"><span class="label">المجموع</span><span class="value">${order.total} ل.س</span></div>
+                <div class="detail-row"><span class="label">رسوم التوصيل</span><span class="value">${order.delivery_fee} ل.س</span></div>
+                <div class="detail-row"><span class="label">عنوان التوصيل</span><span class="value">${order.buyer_address}</span></div>
+                <div class="detail-row"><span class="label">حالة الطلب</span><span class="value">${order.status === 'paid' ? 'مدفوع' : order.status === 'completed' ? 'مكتمل' : 'ملغي'}</span></div>
+                <div class="detail-row"><span class="label">حالة التوصيل</span><span class="value">${order.delivery_status === 'pending' ? 'في انتظار سائق' :
+                    order.delivery_status === 'accepted' ? 'سائق في الطريق' :
+                    order.delivery_status === 'picked' ? 'تم الاستلام' :
+                    order.delivery_status === 'delivered' ? 'تم التوصيل' :
+                    order.delivery_status === 'cancelled' ? 'ملغي' : 'بدون توصيل'}</span></div>
+                <div style="margin-top:15px; padding-top:10px; border-top:1px solid rgba(212,175,55,0.1);">
+                    <div style="color:#f5e6c8; font-weight:600;">المأكولات:</div>
+                    ${order.items.map(item => `<div class="detail-row"><span class="label">${item.name}</span><span class="value">${item.quantity} × ${item.price} ل.س</span></div>`).join('')}
+                </div>
+                ${order.rating ? `<div style="margin-top:10px; color:#d4af37;">⭐ التقييم: ${'⭐'.repeat(order.rating)}${order.rating_comment ? ' - '+order.rating_comment : ''}</div>` : ''}
+            `;
+        } catch(e) { console.log(e); }
+    }
+    loadDetails();
+</script>
+</body>
+</html>

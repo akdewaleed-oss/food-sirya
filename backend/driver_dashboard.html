@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة السائق | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+        .card {
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:35px;
+            max-width:700px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+        }
+        h2 { color:#f5e6c8; text-align:center; margin-bottom:5px; }
+        .subtitle { text-align:center; color:rgba(212,175,55,0.6); font-size:13px; letter-spacing:3px; margin-bottom:25px; border-bottom:1px solid rgba(212,175,55,0.15); padding-bottom:15px; }
+        .section-title { color:#f5e6c8; margin:20px 0 10px; font-size:18px; border-bottom:1px solid rgba(212,175,55,0.1); padding-bottom:8px; }
+        .delivery-item {
+            background:rgba(255,255,255,0.05);
+            border-radius:16px;
+            padding:15px;
+            margin-bottom:12px;
+            border:1px solid rgba(212,175,55,0.1);
+            text-align:right;
+        }
+        .delivery-item .info { color:#f5e6c8; }
+        .delivery-item .fee { color:#d4af37; font-weight:700; }
+        .delivery-item .address { color:rgba(255,255,255,0.6); font-size:14px; }
+        .delivery-item .time { color:rgba(255,255,255,0.4); font-size:12px; }
+        .btn-gold {
+            padding:8px 20px;
+            background:linear-gradient(135deg,#d4af37,#f6e6b0,#d4af37);
+            border:none;
+            border-radius:60px;
+            color:#1a0b0e;
+            font-weight:700;
+            cursor:pointer;
+            margin:3px;
+            transition:0.3s;
+        }
+        .btn-gold:hover { transform:scale(1.05); }
+        .btn-danger { background:#c0392b; color:white; }
+        .btn-success { background:#27ae60; color:white; }
+        .status-badge { display:inline-block; padding:4px 12px; border-radius:30px; font-size:12px; font-weight:600; }
+        .status-pending { background:#f39c12; color:white; }
+        .status-accepted { background:#2980b9; color:white; }
+        .status-picked { background:#8e44ad; color:white; }
+        .status-delivered { background:#27ae60; color:white; }
+        .status-cancelled { background:#c0392b; color:white; }
+        .empty { color:rgba(255,255,255,0.4); text-align:center; padding:20px; }
+        .back-link { display:block; text-align:center; margin-top:20px; color:rgba(212,175,55,0.5); text-decoration:none; font-size:14px; }
+        .back-link:hover { color:#f6e6b0; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>🚚 لوحة السائق</h2>
+    <p class="subtitle">✦ طلبات التوصيل ✦</p>
+
+    <div>
+        <div class="section-title">📦 طلبات متاحة</div>
+        <div id="availableDeliveries"></div>
+    </div>
+
+    <div style="margin-top:20px;">
+        <div class="section-title">📋 طلباتي الحالية</div>
+        <div id="myDeliveries"></div>
+    </div>
+
+    <a href="app.html" class="back-link">← العودة للرئيسية</a>
+</div>
+
+<script>
+    async function loadAvailableDeliveries() {
+        try {
+            const res = await fetch('/get_available_deliveries');
+            const deliveries = await res.json();
+            const container = document.getElementById('availableDeliveries');
+            if (deliveries.error) {
+                container.innerHTML = '<div class="empty">⚠️ ' + deliveries.error + '</div>';
+                return;
+            }
+            if (deliveries.length === 0) {
+                container.innerHTML = '<div class="empty">لا توجد طلبات توصيل متاحة حالياً</div>';
+                return;
+            }
+            container.innerHTML = deliveries.map(d => `
+                <div class="delivery-item">
+                    <div class="info">👤 ${d.buyer} (${d.buyer_phone})</div>
+                    <div class="address">📍 ${d.buyer_address}</div>
+                    <div class="fee">💰 ${d.delivery_fee} ل.س</div>
+                    <div class="time">🕒 ${d.created_at}</div>
+                    <div style="margin-top:8px;">
+                        <button class="btn-gold" onclick="acceptDelivery(${d.id})">✅ قبول</button>
+                        <button class="btn-gold btn-danger" onclick="rejectDelivery(${d.id})">❌ رفض</button>
+                    </div>
+                </div>
+            `).join('');
+        } catch(e) { console.log(e); }
+    }
+
+    async function loadMyDeliveries() {
+        try {
+            const res = await fetch('/get_my_deliveries');
+            const deliveries = await res.json();
+            const container = document.getElementById('myDeliveries');
+            if (deliveries.length === 0) {
+                container.innerHTML = '<div class="empty">لا توجد طلبات لديك حالياً</div>';
+                return;
+            }
+            container.innerHTML = deliveries.map(d => {
+                let statusText = d.status;
+                let statusClass = 'status-' + d.status;
+                let statusLabel = statusText === 'pending' ? '⏳ قيد الانتظار' :
+                                  statusText === 'accepted' ? '✅ مقبول' :
+                                  statusText === 'picked' ? '📦 تم الاستلام' :
+                                  statusText === 'delivered' ? '✔️ تم التوصيل' : '❌ ملغي';
+                return `
+                    <div class="delivery-item">
+                        <div class="info">👤 ${d.buyer} (${d.buyer_phone})</div>
+                        <div class="address">📍 ${d.buyer_address}</div>
+                        <div class="fee">💰 ${d.delivery_fee} ل.س</div>
+                        <div class="time">🕒 ${d.created_at}</div>
+                        <div>
+                            <span class="status-badge ${statusClass}">${statusLabel}</span>
+                        </div>
+                        ${d.status === 'accepted' ? `
+                            <div style="margin-top:8px;">
+                                <button class="btn-gold btn-success" onclick="updateDeliveryStatus(${d.id}, 'picked')">📦 استلمت الطلب</button>
+                                <button class="btn-gold" onclick="updateDeliveryStatus(${d.id}, 'delivered')">✔️ تم التوصيل</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        } catch(e) { console.log(e); }
+    }
+
+    async function acceptDelivery(id) {
+        if (!confirm('هل تريد قبول هذا الطلب؟')) return;
+        try {
+            const res = await fetch(`/accept_delivery/${id}`, { method: 'POST' });
+            const result = await res.json();
+            alert(result.message);
+            loadAvailableDeliveries();
+            loadMyDeliveries();
+        } catch(e) { alert('فشل القبول'); }
+    }
+
+    async function rejectDelivery(id) {
+        if (!confirm('هل تريد رفض هذا الطلب؟')) return;
+        try {
+            const res = await fetch(`/reject_delivery/${id}`, { method: 'POST' });
+            const result = await res.json();
+            alert(result.message);
+            loadAvailableDeliveries();
+        } catch(e) { alert('فشل الرفض'); }
+    }
+
+    async function updateDeliveryStatus(id, status) {
+        try {
+            const res = await fetch(`/update_delivery_status/${id}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: status })
+            });
+            const result = await res.json();
+            alert(result.message);
+            loadMyDeliveries();
+            loadAvailableDeliveries();
+        } catch(e) { alert('فشل التحديث'); }
+    }
+
+    loadAvailableDeliveries();
+    loadMyDeliveries();
+
+    setInterval(() => {
+        loadAvailableDeliveries();
+        loadMyDeliveries();
+    }, 10000);
+</script>
+</body>
+</html>

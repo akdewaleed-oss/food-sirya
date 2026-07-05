@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلباتي | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+        .container {
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:30px;
+            max-width:800px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+        }
+        h2 { color:#f5e6c8; text-align:center; margin-bottom:20px; font-size:28px; }
+        .order-card {
+            background:rgba(255,255,255,0.05);
+            border-radius:20px;
+            padding:18px;
+            margin-bottom:15px;
+            border:1px solid rgba(212,175,55,0.1);
+            transition:0.3s;
+            text-align:right;
+        }
+        .order-card:hover { border-color:#d4af37; background:rgba(255,255,255,0.08); }
+        .order-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+        .order-id { color:#d4af37; font-weight:700; }
+        .order-date { color:rgba(255,255,255,0.4); font-size:12px; }
+        .order-seller { color:#f5e6c8; font-weight:600; }
+        .order-total { color:#d4af37; font-weight:700; font-size:18px; }
+        .order-status { display:inline-block; padding:4px 14px; border-radius:30px; font-size:12px; font-weight:600; }
+        .status-paid { background:#27ae60; color:white; }
+        .status-completed { background:#2980b9; color:white; }
+        .status-cancelled { background:#c0392b; color:white; }
+        .status-pending { background:#f39c12; color:white; }
+        .delivery-pending { background:#f39c12; color:white; }
+        .delivery-accepted { background:#2980b9; color:white; }
+        .delivery-picked { background:#8e44ad; color:white; }
+        .delivery-delivered { background:#27ae60; color:white; }
+        .delivery-cancelled { background:#c0392b; color:white; }
+        .order-items { margin-top:10px; font-size:14px; color:rgba(255,255,255,0.6); }
+        .order-actions { margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; }
+        .btn-sm { padding:6px 16px; border:none; border-radius:30px; font-weight:600; cursor:pointer; transition:0.3s; font-size:13px; }
+        .btn-cancel { background:#c0392b; color:white; }
+        .btn-cancel:hover { transform:scale(1.05); }
+        .btn-rate { background:#d4af37; color:#1a0b0e; }
+        .btn-rate:hover { transform:scale(1.05); }
+        .btn-details { background:rgba(212,175,55,0.2); color:#d4af37; border:1px solid rgba(212,175,55,0.3); }
+        .btn-details:hover { background:rgba(212,175,55,0.4); }
+        .rating-stars { color:#d4af37; font-size:18px; letter-spacing:2px; }
+        .empty { text-align:center; color:rgba(255,255,255,0.4); padding:40px; font-size:18px; }
+        .back-link { display:block; text-align:center; margin-top:20px; color:rgba(212,175,55,0.5); text-decoration:none; }
+        .back-link:hover { color:#f6e6b0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>📦 طلباتي</h2>
+    <div id="ordersList"></div>
+    <a href="app.html" class="back-link">← العودة للرئيسية</a>
+</div>
+
+<script>
+    async function loadOrders() {
+        try {
+            const res = await fetch('/get_my_orders');
+            const orders = await res.json();
+            const container = document.getElementById('ordersList');
+            if (orders.length === 0) { container.innerHTML = '<div class="empty">لا توجد طلبات حتى الآن</div>'; return; }
+            container.innerHTML = orders.map(o => {
+                const statusClass = 'status-' + o.status;
+                const deliveryClass = 'delivery-' + o.delivery_status;
+                const stars = o.rating ? '⭐'.repeat(o.rating) + '☆'.repeat(5 - o.rating) : '';
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div><span class="order-id">#${o.id}</span> <span class="order-date">🕒 ${o.created_at}</span></div>
+                            <div><span class="order-seller">👤 ${o.seller}</span> <span class="order-total">💰 ${o.total} ل.س</span></div>
+                        </div>
+                        <div style="margin:8px 0;">
+                            <span class="order-status ${statusClass}">${o.status === 'paid' ? '✅ مدفوع' : o.status === 'completed' ? '✔️ مكتمل' : '❌ ملغي'}</span>
+                            <span class="order-status ${deliveryClass}" style="margin-right:8px;">🚚 ${o.delivery_status === 'pending' ? '⏳ في انتظار سائق' : o.delivery_status === 'accepted' ? '✅ سائق في الطريق' : o.delivery_status === 'picked' ? '📦 تم الاستلام' : o.delivery_status === 'delivered' ? '✔️ تم التوصيل' : o.delivery_status === 'cancelled' ? '❌ ملغي' : 'بدون توصيل'}</span>
+                            ${stars ? `<span class="rating-stars">${stars}</span>` : ''}
+                        </div>
+                        <div class="order-items">${o.items.map(item => `${item.name} (${item.quantity} × ${item.price})`).join(' - ')}</div>
+                        <div class="order-actions">
+                            ${o.can_cancel ? `<button class="btn-sm btn-cancel" onclick="cancelOrder(${o.id})">🗑️ إلغاء</button>` : ''}
+                            ${o.status === 'completed' && !o.rating ? `<button class="btn-sm btn-rate" onclick="rateOrder(${o.id})">⭐ تقييم</button>` : ''}
+                            <button class="btn-sm btn-details" onclick="viewDetails(${o.id})">📋 تفاصيل</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch(e) { console.log(e); }
+    }
+
+    async function cancelOrder(orderId) {
+        if (!confirm('هل تريد إلغاء هذا الطلب؟')) return;
+        try {
+            const res = await fetch(`/cancel_order/${orderId}`, { method: 'POST' });
+            const result = await res.json();
+            alert(result.message);
+            if (res.ok) loadOrders();
+        } catch(e) { alert('فشل الإلغاء'); }
+    }
+
+    async function rateOrder(orderId) {
+        const rating = prompt('أدخل التقييم (1-5 نجوم):');
+        if (!rating || isNaN(rating) || rating < 1 || rating > 5) { alert('التقييم يجب أن يكون بين 1 و 5'); return; }
+        const comment = prompt('أضف تعليقاً (اختياري):');
+        try {
+            const res = await fetch(`/rate_order/${orderId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rating: parseInt(rating), comment: comment || '' }) });
+            const result = await res.json();
+            alert(result.message);
+            if (res.ok) loadOrders();
+        } catch(e) { alert('فشل التقييم'); }
+    }
+
+    function viewDetails(orderId) { window.location.href = `/order_details.html?order_id=${orderId}`; }
+
+    loadOrders();
+</script>
+</body>
+</html>

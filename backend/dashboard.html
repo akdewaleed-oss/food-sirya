@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+        .dashboard-card {
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:40px 35px;
+            max-width:650px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+            text-align:center;
+        }
+        .avatar { font-size:72px; display:block; background:linear-gradient(135deg,#f6e6b0,#d4af37); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+        h2 { color:#f5e6c8; font-size:28px; margin-bottom:5px; }
+        .user-role { color:rgba(212,175,55,0.7); font-size:14px; letter-spacing:2px; margin-bottom:25px; border-bottom:1px solid rgba(212,175,55,0.15); padding-bottom:15px; }
+        .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin:20px 0; }
+        .stat-box { background:rgba(255,255,255,0.05); border-radius:16px; padding:15px 10px; border:1px solid rgba(212,175,55,0.1); }
+        .stat-box .number { color:#d4af37; font-size:24px; font-weight:700; }
+        .stat-box .label { color:rgba(255,255,255,0.5); font-size:12px; margin-top:4px; }
+        .btn-gold {
+            display:inline-block;
+            padding:14px 25px;
+            background:linear-gradient(135deg,#d4af37,#f6e6b0,#d4af37);
+            border:none;
+            border-radius:60px;
+            color:#1a0b0e;
+            font-weight:700;
+            text-decoration:none;
+            margin:5px;
+            transition:all 0.3s ease;
+            cursor:pointer;
+        }
+        .btn-gold:hover { transform:scale(1.05); }
+        .btn-danger { background:#c0392b; color:white; }
+        .food-item { background:rgba(255,255,255,0.05); border-radius:16px; padding:12px 18px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; border:1px solid rgba(212,175,55,0.1); }
+        .food-item .name { color:#f5e6c8; font-weight:500; }
+        .food-item .price { color:#d4af37; font-weight:700; }
+        .food-item .cat { color:rgba(255,255,255,0.4); font-size:12px; }
+        .food-item img { width:50px; height:50px; object-fit:cover; border-radius:10px; background:#2a1a1a; }
+        .order-item {
+            background:rgba(255,255,255,0.05);
+            border-radius:16px;
+            padding:15px;
+            margin-bottom:15px;
+            border:1px solid rgba(212,175,55,0.1);
+            text-align:right;
+            animation:fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+        .order-item .buyer { color:#f5e6c8; font-weight:600; }
+        .order-item .total { color:#d4af37; font-weight:700; font-size:18px; }
+        .order-item .time { color:rgba(255,255,255,0.4); font-size:12px; }
+        .order-item .status { display:inline-block; padding:4px 12px; border-radius:30px; font-size:12px; font-weight:600; }
+        .status-paid { background:#27ae60; color:white; }
+        .status-pending { background:#f39c12; color:white; }
+        .status-completed { background:#2980b9; color:white; }
+        .status-cancelled { background:#c0392b; color:white; }
+        .section-title { color:#f5e6c8; text-align:right; margin:20px 0 10px; font-size:18px; border-bottom:1px solid rgba(212,175,55,0.1); padding-bottom:10px; }
+        .back-link { display:block; margin-top:20px; color:rgba(212,175,55,0.4); text-decoration:none; font-size:14px; }
+        .back-link:hover { color:#f6e6b0; }
+        .empty { color:rgba(255,255,255,0.4); padding:10px 0; }
+        .delivery-badge { display:inline-block; padding:4px 12px; border-radius:30px; font-size:12px; font-weight:600; margin-top:5px; }
+        .delivery-pending { background:#f39c12; color:white; }
+        .delivery-accepted { background:#2980b9; color:white; }
+        .delivery-picked { background:#8e44ad; color:white; }
+        .delivery-delivered { background:#27ae60; color:white; }
+        .delivery-cancelled { background:#c0392b; color:white; }
+        .delivery-no { background:#7f8c8d; color:white; }
+    </style>
+</head>
+<body>
+<div class="dashboard-card">
+    <span class="avatar">👤</span>
+    <h2 id="userName">مرحباً!</h2>
+    <p class="user-role" id="userRole">مستخدم عادي</p>
+
+    <div id="statsSection" style="display:none;">
+        <div class="stats-grid">
+            <div class="stat-box"><div class="number" id="totalOrders">0</div><div class="label">📦 إجمالي الطلبات</div></div>
+            <div class="stat-box"><div class="number" id="totalRevenue">0</div><div class="label">💰 إجمالي المبيعات (ل.س)</div></div>
+            <div class="stat-box"><div class="number" id="totalItems">0</div><div class="label">🍽️ عدد العناصر المباعة</div></div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <a href="categories.html" class="btn-gold">🍽️ استعراض المأكولات</a>
+        <a href="orders.html" class="btn-gold" id="ordersLink" style="display:none;">📦 طلباتي</a>
+        <a href="register_driver.html" class="btn-gold" style="background:linear-gradient(135deg,#2ecc71,#27ae60); color:white;">🚚 سجل كسائق</a>
+        <a href="admin.html" class="btn-gold" id="adminLink" style="display:none; background:linear-gradient(135deg,#8e44ad,#9b59b6); color:white;">👑 لوحة المدير</a>
+        <a href="/logout" class="btn-gold btn-danger">🚪 خروج</a>
+    </div>
+
+    <div id="sellerActions" style="display:none; margin:10px 0;">
+        <a href="add_food.html" class="btn-gold">➕ إضافة مأكول</a>
+    </div>
+
+    <div id="myFoods">
+        <div class="section-title">📦 مأكولاتي</div>
+        <div id="foodList"></div>
+    </div>
+
+    <div id="sellerOrders" style="display:none;">
+        <div class="section-title">📦 طلباتي الواردة</div>
+        <div id="ordersList"></div>
+    </div>
+
+    <a href="app.html" class="back-link">← العودة للرئيسية</a>
+</div>
+
+<script>
+    // ===== الصوت =====
+    let audioCtx = null;
+    function initAudio() {
+        if (!audioCtx) {
+            try { audioCtx = new(window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+        }
+        if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    }
+    function playClickSound() {
+        try {
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+            osc.type = 'sine';
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.08);
+        } catch(e) { console.log('صوت النقر غير مدعوم'); }
+    }
+    function playNotificationSound() {
+        try {
+            initAudio();
+            if (!audioCtx) return;
+            const osc1 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.frequency.setValueAtTime(880, audioCtx.currentTime);
+            osc1.type = 'sine';
+            gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+            osc1.start(audioCtx.currentTime);
+            osc1.stop(audioCtx.currentTime + 0.3);
+            setTimeout(() => {
+                if (!audioCtx) return;
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.frequency.setValueAtTime(1100, audioCtx.currentTime);
+                osc2.type = 'sine';
+                gain2.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+                osc2.start(audioCtx.currentTime);
+                osc2.stop(audioCtx.currentTime + 0.25);
+            }, 200);
+        } catch(e) { console.log('صوت الإشعار غير مدعوم'); }
+    }
+    document.addEventListener('click', function() { initAudio(); }, { once: true });
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('button, .btn, .btn-gold, a.btn').forEach(el => {
+            el.addEventListener('click', function(e) { playClickSound(); });
+        });
+    });
+
+    // ===== تحميل المستخدم =====
+    async function loadUser() {
+        try {
+            const res = await fetch('/get_user');
+            const user = await res.json();
+            if (user.error) { window.location.href = '/app.html'; return; }
+            document.getElementById('userName').textContent = 'مرحباً، ' + user.name;
+            document.getElementById('userRole').textContent = user.role === 'seller' ? '🛒 بائع' : user.role === 'admin' ? '👑 مدير' : '👤 مستخدم عادي';
+
+            if (user.role === 'user') {
+                document.getElementById('ordersLink').style.display = 'inline-block';
+            }
+            if (user.role === 'admin') {
+                document.getElementById('adminLink').style.display = 'inline-block';
+            }
+
+            if (user.role === 'seller' || user.role === 'admin') {
+                document.getElementById('sellerActions').style.display = 'block';
+                document.getElementById('sellerOrders').style.display = 'block';
+                document.getElementById('statsSection').style.display = 'block';
+                loadMyFoods();
+                loadSellerOrdersAndStats();
+                startOrderChecker();
+            } else {
+                document.getElementById('myFoods').style.display = 'none';
+                document.getElementById('sellerOrders').style.display = 'none';
+                document.getElementById('statsSection').style.display = 'none';
+            }
+        } catch(e) { console.log(e); }
+    }
+
+    async function loadMyFoods() {
+        try {
+            const res = await fetch('/get_my_foods');
+            const foods = await res.json();
+            const list = document.getElementById('foodList');
+            if (foods.length === 0) { list.innerHTML = '<div class="empty">لا توجد مأكولات مضافة بعد</div>'; return; }
+            list.innerHTML = foods.map(f => `
+                <div class="food-item">
+                    <img src="${f.image || 'https://via.placeholder.com/50/2a1a1a/d4af37?text=Food'}" alt="${f.name}">
+                    <div><div class="name">${f.name}</div><div class="cat">${f.category}</div></div>
+                    <div class="price">${f.price} ل.س</div>
+                    <button class="btn-gold btn-danger" onclick="deleteFood(${f.id})">🗑️</button>
+                </div>
+            `).join('');
+        } catch(e) { console.log(e); }
+    }
+
+    async function deleteFood(id) {
+        if (!confirm('هل تريد حذف هذا المأكول؟')) return;
+        try {
+            const res = await fetch(`/delete_food/${id}`, { method: 'DELETE' });
+            const result = await res.json();
+            alert(result.message);
+            if (res.ok) loadMyFoods();
+        } catch(e) { alert('فشل الحذف'); }
+    }
+
+    async function loadSellerOrdersAndStats() {
+        try {
+            const res = await fetch('/get_seller_orders');
+            const orders = await res.json();
+            const container = document.getElementById('ordersList');
+            if (orders.length === 0) { container.innerHTML = '<div class="empty">لا توجد طلبات حتى الآن</div>'; }
+            else {
+                container.innerHTML = orders.map(o => {
+                    let deliveryText = '🚚 ';
+                    let deliveryClass = 'delivery-no';
+                    if (o.delivery_status === 'pending') { deliveryText += '⏳ في انتظار سائق'; deliveryClass = 'delivery-pending'; }
+                    else if (o.delivery_status === 'accepted') { deliveryText += '✅ سائق في الطريق'; deliveryClass = 'delivery-accepted'; }
+                    else if (o.delivery_status === 'picked') { deliveryText += '📦 تم الاستلام'; deliveryClass = 'delivery-picked'; }
+                    else if (o.delivery_status === 'delivered') { deliveryText += '✔️ تم التوصيل'; deliveryClass = 'delivery-delivered'; }
+                    else if (o.delivery_status === 'cancelled') { deliveryText += '❌ ملغي'; deliveryClass = 'delivery-cancelled'; }
+                    else { deliveryText += 'بدون توصيل'; deliveryClass = 'delivery-no'; }
+                    return `
+                        <div class="order-item">
+                            <div class="buyer">👤 ${o.buyer} (${o.buyer_phone})</div>
+                            <div class="total">💰 ${o.total} ل.س</div>
+                            <div class="time">🕒 ${o.created_at}</div>
+                            <div>
+                                <span class="status status-${o.status}">${o.status === 'paid' ? '✅ مدفوع' : o.status === 'pending' ? '⏳ قيد الانتظار' : o.status === 'completed' ? '✔️ مكتمل' : '❌ ملغي'}</span>
+                                <span class="delivery-badge ${deliveryClass}">${deliveryText}</span>
+                            </div>
+                            <div style="margin-top:8px; font-size:13px; color:rgba(255,255,255,0.5);">${o.items.map(item => `${item.name} (${item.quantity} × ${item.price})`).join(' - ')}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            let totalOrders = orders.length; let totalRevenue = 0; let totalItems = 0;
+            orders.forEach(o => { totalRevenue += o.total; o.items.forEach(item => { totalItems += item.quantity; }); });
+            document.getElementById('totalOrders').textContent = totalOrders;
+            document.getElementById('totalRevenue').textContent = totalRevenue;
+            document.getElementById('totalItems').textContent = totalItems;
+            return orders;
+        } catch(e) { console.log(e); }
+    }
+
+    let lastOrderCount = 0; let orderCheckInterval = null;
+    async function checkNewOrders() {
+        try {
+            const res = await fetch('/get_seller_orders');
+            const orders = await res.json();
+            if (orders.length > lastOrderCount) {
+                const newOrders = orders.slice(0, orders.length - lastOrderCount);
+                for (const order of newOrders) {
+                    playNotificationSound();
+                    if (Notification.permission === 'granted') {
+                        new Notification('📦 طلب جديد!', { body: `👤 المشتري: ${order.buyer}\n💰 المبلغ: ${order.total} ل.س`, icon: '🍽️' });
+                    }
+                    alert(`🔔 طلب جديد!\n👤 المشتري: ${order.buyer}\n💰 المبلغ: ${order.total} ل.س\n🕒 ${order.created_at}`);
+                }
+                lastOrderCount = orders.length;
+                loadSellerOrdersAndStats();
+            }
+        } catch(e) { console.log('خطأ في جلب الطلبات', e); }
+    }
+
+    function startOrderChecker() {
+        if (Notification.permission === 'default') { Notification.requestPermission(); }
+        fetch('/get_seller_orders').then(res => res.json()).then(orders => { lastOrderCount = orders.length; }).catch(e => console.log(e));
+        if (orderCheckInterval) clearInterval(orderCheckInterval);
+        orderCheckInterval = setInterval(checkNewOrders, 5000);
+    }
+
+    loadUser();
+    window.addEventListener('beforeunload', function() { if (orderCheckInterval) clearInterval(orderCheckInterval); });
+</script>
+</body>
+</html>

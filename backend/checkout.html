@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدفع | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+        .container {
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:35px;
+            max-width:450px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+            text-align:center;
+        }
+        .icon { font-size:72px; margin-bottom:10px; }
+        h2 { color:#f5e6c8; font-size:26px; }
+        .field-group { margin-bottom:16px; text-align:right; }
+        .field-group label { display:block; color:rgba(245,230,200,0.85); font-size:14px; font-weight:500; margin-bottom:5px; }
+        .field-group input {
+            width:100%;
+            padding:12px 16px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(212,175,55,0.2);
+            border-radius:40px;
+            color:#f5e6c8;
+            font-size:15px;
+            outline:none;
+            transition:0.3s;
+        }
+        .field-group input:focus { border-color:#d4af37; background:rgba(255,255,255,0.10); }
+        .info-box { background:rgba(255,255,255,0.05); border-radius:16px; padding:20px; margin:15px 0; border:1px solid rgba(212,175,55,0.2); }
+        .info-box .label { color:rgba(255,255,255,0.5); font-size:14px; }
+        .info-box .value { color:#d4af37; font-size:24px; font-weight:700; margin-top:5px; }
+        .btn-gold {
+            display:block;
+            width:100%;
+            padding:16px;
+            background:linear-gradient(135deg,#d4af37,#f6e6b0,#d4af37);
+            border:none;
+            border-radius:60px;
+            color:#1a0b0e;
+            font-size:18px;
+            font-weight:700;
+            cursor:pointer;
+            text-decoration:none;
+            transition:0.3s;
+            margin-top:10px;
+        }
+        .btn-gold:hover { transform:scale(1.02); }
+        .btn-outline { background:transparent; border:2px solid rgba(212,175,55,0.4); color:#d4af37; }
+        .back-link { display:block; margin-top:15px; color:rgba(212,175,55,0.5); text-decoration:none; }
+        .back-link:hover { color:#f6e6b0; }
+        .note { color:rgba(255,255,255,0.4); font-size:13px; margin-top:15px; }
+        .gps-status { color:rgba(255,255,255,0.4); font-size:12px; margin:10px 0; }
+        .delivery-info { background:rgba(212,175,55,0.1); border-radius:12px; padding:12px; margin:10px 0; }
+        .delivery-info p { color:#d4af37; font-weight:700; }
+        .delivery-info small { color:rgba(255,255,255,0.4); font-size:11px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="icon">💳</div>
+    <h2>إتمام الدفع</h2>
+    <p style="color:rgba(212,175,55,0.6); font-size:13px; letter-spacing:2px;">✦ سام كاش ✦</p>
+
+    <div class="info-box">
+        <div class="label">المبلغ الإجمالي</div>
+        <div class="value" id="totalAmount">0 ل.س</div>
+    </div>
+
+    <div class="field-group">
+        <label>📍 عنوان التوصيل</label>
+        <input type="text" placeholder="اكتب عنوانك بالتفصيل" id="deliveryAddress" required>
+    </div>
+    <div class="field-group">
+        <label>📱 رقم هاتف التوصيل</label>
+        <input type="tel" placeholder="09xxxxxxxx" id="deliveryPhone" required>
+    </div>
+
+    <div class="gps-status" id="gpsStatus">⏳ جاري تحديد موقعك عبر GPS...</div>
+    <div id="deliveryInfo"></div>
+
+    <div style="background:rgba(212,175,55,0.05); border-radius:12px; padding:15px; margin:15px 0;">
+        <p style="color:rgba(255,255,255,0.6); font-size:14px;">📌 1. افتح تطبيق <strong style="color:#d4af37;">سام كاش</strong></p>
+        <p style="color:rgba(255,255,255,0.6); font-size:14px;">📌 2. حول المبلغ إلى الرقم الظاهر</p>
+        <p style="color:rgba(255,255,255,0.6); font-size:14px;">📌 3. اضغط "تم الدفع" لتأكيد الطلب</p>
+    </div>
+
+    <button class="btn-gold" id="confirmPayBtn">✅ تم الدفع (أكد الطلب)</button>
+    <a href="cart.html" class="btn-gold btn-outline">← العودة للسلة</a>
+    <a href="app.html" class="back-link">العودة للرئيسية</a>
+    <div class="note">سيظهر الطلب للبائع والسائق فوراً</div>
+</div>
+
+<script>
+    let userLat = 0, userLng = 0, sellerId = null;
+
+    function getLocation() {
+        const status = document.getElementById('gpsStatus');
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(pos) {
+                    userLat = pos.coords.latitude;
+                    userLng = pos.coords.longitude;
+                    status.innerHTML = '✅ تم تحديد موقعك بنجاح!';
+                    calculateDeliveryFee();
+                },
+                function(err) {
+                    status.innerHTML = '⚠️ لم نتمكن من تحديد موقعك. سيتم استخدام موقع دمشق.';
+                    userLat = 33.5138; userLng = 36.2765;
+                    calculateDeliveryFee();
+                }
+            );
+        } else {
+            status.innerHTML = '⚠️ جهازك لا يدعم GPS. سيتم استخدام موقع دمشق.';
+            userLat = 33.5138; userLng = 36.2765;
+            calculateDeliveryFee();
+        }
+    }
+
+    async function calculateDeliveryFee() {
+        if (userLat === 0) return;
+        try {
+            const cartRes = await fetch('/get_cart');
+            const cartData = await cartRes.json();
+            if (!cartData.items || cartData.items.length === 0) {
+                alert('سلتك فارغة!');
+                window.location.href = '/cart.html';
+                return;
+            }
+
+            const sellerRes = await fetch(`/get_seller_info/${cartData.items[0].food_id}`);
+            const sellerInfo = await sellerRes.json();
+            sellerId = sellerInfo.id;
+
+            const feeRes = await fetch('/calculate_delivery_fee', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({buyer_lat: userLat, buyer_lng: userLng, seller_id: sellerId})
+            });
+            const feeData = await feeRes.json();
+
+            const platformProfit = feeData.platform_profit || 200;
+            const deliveryFee = feeData.delivery_fee || 0;
+            const totalFood = cartData.total || 0;
+            const finalTotal = totalFood + deliveryFee + platformProfit;
+
+            const deliveryInfo = document.getElementById('deliveryInfo');
+            deliveryInfo.innerHTML = `
+                <div class="delivery-info">
+                    <p>🍽️ ثمن المأكولات: ${totalFood.toFixed(0)} ل.س</p>
+                    <p>🚚 رسوم التوصيل (سائق): ${deliveryFee.toFixed(0)} ل.س</p>
+                    <p>👑 ربح المنصة (المدير): ${platformProfit.toFixed(0)} ل.س</p>
+                    <p style="font-size:20px; font-weight:700; color:#d4af37;">💰 الإجمالي النهائي: ${finalTotal.toFixed(0)} ل.س</p>
+                    <small>📏 المسافة: ${feeData.distance.toFixed(0)} متر</small><br>
+                    <small>(أساس ${feeData.base_fee} ل.س + ${feeData.price_per_100m} ل.س لكل 100 متر)</small>
+                </div>
+            `;
+
+            document.getElementById('totalAmount').textContent = `${finalTotal.toFixed(0)} ل.س`;
+            window.deliveryFee = deliveryFee;
+            window.platformProfit = platformProfit;
+            window.totalFood = totalFood;
+
+        } catch(e) { console.log(e); }
+    }
+
+    document.getElementById('confirmPayBtn').addEventListener('click', async function() {
+        const address = document.getElementById('deliveryAddress').value.trim();
+        const phone = document.getElementById('deliveryPhone').value.trim();
+
+        if (!address || !phone) {
+            alert('❌ الرجاء إدخال عنوان التوصيل ورقم الهاتف');
+            return;
+        }
+        if (!sellerId) {
+            alert('❌ لم يتم تحديد البائع. حاول إعادة تحميل الصفحة.');
+            return;
+        }
+        if (!confirm('هل تأكدت من إتمام الدفع عبر سام كاش للبائع؟')) return;
+
+        try {
+            const cartRes = await fetch('/get_cart');
+            const cartData = await cartRes.json();
+            if (!cartData.items || cartData.items.length === 0) {
+                alert('سلتك فارغة!');
+                return;
+            }
+
+            const orderRes = await fetch('/create_order_with_delivery', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    seller_id: sellerId,
+                    total: cartData.total,
+                    delivery_fee: window.deliveryFee || 0,
+                    platform_profit: window.platformProfit || 0,
+                    address: address,
+                    phone: phone,
+                    lat: userLat || 33.5138,
+                    lng: userLng || 36.2765
+                })
+            });
+
+            const orderResult = await orderRes.json();
+
+            if (orderRes.ok) {
+                alert(`✅ تم تأكيد الطلب!\n🚚 رسوم التوصيل: ${orderResult.delivery_fee} ل.س\n💰 الإجمالي: ${orderResult.total} ل.س`);
+                window.location.href = '/app.html';
+            } else {
+                alert('❌ فشل إنشاء الطلب: ' + (orderResult.message || 'خطأ غير معروف'));
+            }
+        } catch(e) {
+            alert('❌ خطأ في الاتصال');
+            console.error(e);
+        }
+    });
+
+    getLocation();
+</script>
+</body>
+</html>

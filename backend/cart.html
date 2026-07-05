@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سلتي | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            padding:20px;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+        .container {
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:30px;
+            max-width:600px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+        }
+        h2 { color:#f5e6c8; text-align:center; margin-bottom:20px; font-size:28px; }
+        .cart-item {
+            display:flex;
+            gap:15px;
+            align-items:center;
+            background:rgba(255,255,255,0.05);
+            border-radius:16px;
+            padding:12px;
+            margin-bottom:10px;
+            border:1px solid rgba(212,175,55,0.1);
+        }
+        .cart-item img { width:60px; height:60px; object-fit:cover; border-radius:12px; background:#2a1a1a; }
+        .cart-item .info { flex:1; text-align:right; }
+        .cart-item .name { color:#f5e6c8; font-weight:600; }
+        .cart-item .price { color:#d4af37; }
+        .cart-item .qty { color:rgba(255,255,255,0.6); font-size:14px; }
+        .total { text-align:center; color:#d4af37; font-size:24px; font-weight:700; margin:20px 0; padding:15px; border-top:1px solid rgba(212,175,55,0.2); }
+        .btn-gold {
+            display:block;
+            width:100%;
+            padding:16px;
+            background:linear-gradient(135deg,#d4af37,#f6e6b0,#d4af37);
+            border:none;
+            border-radius:60px;
+            color:#1a0b0e;
+            font-size:18px;
+            font-weight:700;
+            cursor:pointer;
+            text-align:center;
+            text-decoration:none;
+            transition:0.3s;
+            margin-top:10px;
+        }
+        .btn-gold:hover { transform:scale(1.02); box-shadow:0 10px 25px rgba(212,175,55,0.3); }
+        .btn-danger { background:#c0392b; color:white; }
+        .btn-danger:hover { box-shadow:0 10px 25px rgba(192,57,43,0.3); }
+        .back-link { display:block; text-align:center; margin-top:15px; color:rgba(212,175,55,0.5); text-decoration:none; }
+        .back-link:hover { color:#f6e6b0; }
+        .empty { text-align:center; color:rgba(255,255,255,0.4); padding:30px; font-size:18px; }
+        .remove-btn { background:rgba(192,57,43,0.8); color:white; border:none; border-radius:30px; padding:6px 14px; cursor:pointer; font-size:16px; transition:0.3s; }
+        .remove-btn:hover { background:#c0392b; transform:scale(1.05); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🛒 سلتي</h2>
+    <div id="cartItems"></div>
+    <div id="totalDiv" class="total"></div>
+    <a href="checkout.html" class="btn-gold" id="checkoutBtn">💳 الدفع عبر شام كاش</a>
+    <button class="btn-gold btn-danger" id="clearBtn">🗑️ إفراغ السلة</button>
+    <a href="categories.html" class="back-link">← العودة للفئات</a>
+</div>
+<script>
+    async function loadCart() {
+        try {
+            const res = await fetch('/get_cart');
+            const data = await res.json();
+            const container = document.getElementById('cartItems');
+            const totalDiv = document.getElementById('totalDiv');
+            const checkoutBtn = document.getElementById('checkoutBtn');
+
+            if (!data.items || data.items.length === 0) {
+                container.innerHTML = '<div class="empty">🛒 سلتك فارغة</div>';
+                totalDiv.textContent = '';
+                checkoutBtn.style.display = 'none';
+                return;
+            }
+
+            checkoutBtn.style.display = 'block';
+            container.innerHTML = data.items.map(item => `
+                <div class="cart-item">
+                    <img src="${item.image || 'https://via.placeholder.com/60/2a1a1a/d4af37?text=Food'}" alt="${item.name}">
+                    <div class="info">
+                        <div class="name">${item.name}</div>
+                        <div class="price">${item.price} ل.س</div>
+                        <div class="qty">الكمية: ${item.quantity}</div>
+                    </div>
+                    <button class="remove-btn" onclick="removeFromCart(${item.food_id})">−</button>
+                </div>
+            `).join('');
+
+            totalDiv.textContent = `المجموع الكلي: ${data.total} ل.س`;
+        } catch(e) { console.log(e); }
+    }
+
+    async function removeFromCart(foodId) {
+        try {
+            const res = await fetch(`/remove_from_cart/${foodId}`, { method: 'DELETE' });
+            const result = await res.json();
+            alert(result.message);
+            loadCart();
+        } catch(e) { alert('فشل التحديث'); }
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', async function() {
+        if (!confirm('هل تريد إفراغ السلة بالكامل؟')) return;
+        try {
+            const res = await fetch('/clear_cart', { method: 'POST' });
+            const result = await res.json();
+            alert(result.message);
+            loadCart();
+        } catch(e) { alert('فشل الإفراغ'); }
+    });
+
+    loadCart();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل سائق | Food Sirya</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+        body {
+            min-height:100vh;
+            background:radial-gradient(circle at top left,#1a0b0e,#0d0a0a 70%,#2c1419);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:20px;
+        }
+        .card {
+            background:rgba(20,15,15,0.55);
+            backdrop-filter:blur(25px);
+            border:1px solid rgba(212,175,55,0.25);
+            border-radius:48px;
+            padding:40px 35px;
+            max-width:500px;
+            width:100%;
+            box-shadow:0 40px 80px rgba(0,0,0,0.8);
+        }
+        h2 { color:#f5e6c8; text-align:center; margin-bottom:5px; }
+        .subtitle { text-align:center; color:rgba(212,175,55,0.6); font-size:13px; letter-spacing:3px; margin-bottom:25px; border-bottom:1px solid rgba(212,175,55,0.15); padding-bottom:15px; }
+        .field-group { margin-bottom:16px; }
+        .field-group label { display:block; color:rgba(245,230,200,0.85); font-size:14px; font-weight:500; margin-bottom:5px; }
+        .field-group input {
+            width:100%;
+            padding:12px 16px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(212,175,55,0.2);
+            border-radius:40px;
+            color:#f5e6c8;
+            font-size:15px;
+            outline:none;
+            transition:0.3s;
+        }
+        .field-group input:focus { border-color:#d4af37; background:rgba(255,255,255,0.10); }
+        .field-group input[type="file"] { padding:10px; background:rgba(255,255,255,0.03); border:1px dashed rgba(212,175,55,0.3); }
+        .btn-gold {
+            width:100%;
+            padding:16px;
+            background:linear-gradient(135deg,#d4af37,#f6e6b0,#d4af37);
+            border:none;
+            border-radius:60px;
+            color:#1a0b0e;
+            font-size:18px;
+            font-weight:700;
+            cursor:pointer;
+            margin-top:10px;
+            transition:0.3s;
+        }
+        .btn-gold:hover { transform:scale(1.02); }
+        .back-link { display:block; text-align:center; margin-top:20px; color:rgba(212,175,55,0.5); text-decoration:none; font-size:14px; }
+        .back-link:hover { color:#f6e6b0; }
+        .file-hint { color:rgba(255,255,255,0.3); font-size:12px; margin-top:4px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>🚚 تسجيل سائق</h2>
+    <p class="subtitle">✦ انضم لفريق التوصيل ✦</p>
+
+    <form id="driverForm" enctype="multipart/form-data">
+        <div class="field-group">
+            <label>👤 الاسم الكامل</label>
+            <input type="text" placeholder="الاسم الثلاثي" id="fullName" required>
+        </div>
+        <div class="field-group">
+            <label>👨‍👦 الكنية</label>
+            <input type="text" placeholder="الكنية" id="lastName" required>
+        </div>
+        <div class="field-group">
+            <label>🆔 الرقم الوطني</label>
+            <input type="text" placeholder="12345678901" id="nationalId" required>
+        </div>
+        <div class="field-group">
+            <label>📍 العنوان (المنطقة والشارع)</label>
+            <input type="text" placeholder="دمشق - المزة - شارع الثورة" id="address" required>
+        </div>
+        <div class="field-group">
+            <label>🏍️ نوع الدراجة النارية</label>
+            <input type="text" placeholder="مثل: هوندا 125" id="bikeType" required>
+        </div>
+        <div class="field-group">
+            <label>🪪 صورة الهوية (الوجه)</label>
+            <input type="file" id="idFront" accept="image/*" required>
+            <div class="file-hint">يُفضل صورة واضحة</div>
+        </div>
+        <div class="field-group">
+            <label>🪪 صورة الهوية (الخلف)</label>
+            <input type="file" id="idBack" accept="image/*" required>
+            <div class="file-hint">يُفضل صورة واضحة</div>
+        </div>
+        <div class="field-group">
+            <label>📸 صورة الدراجة النارية</label>
+            <input type="file" id="bikeImage" accept="image/*" required>
+        </div>
+
+        <button type="submit" class="btn-gold">📤 تقديم الطلب</button>
+    </form>
+
+    <a href="dashboard.html" class="back-link">← العودة للوحة التحكم</a>
+</div>
+
+<script>
+    document.getElementById('driverForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const formData = new FormData();
+        formData.append('full_name', document.getElementById('fullName').value.trim());
+        formData.append('last_name', document.getElementById('lastName').value.trim());
+        formData.append('national_id', document.getElementById('nationalId').value.trim());
+        formData.append('address', document.getElementById('address').value.trim());
+        formData.append('bike_type', document.getElementById('bikeType').value.trim());
+
+        const idFront = document.getElementById('idFront').files[0];
+        const idBack = document.getElementById('idBack').files[0];
+        const bikeImage = document.getElementById('bikeImage').files[0];
+
+        if (!idFront || !idBack || !bikeImage) {
+            alert('❌ يجب رفع جميع الصور المطلوبة');
+            return;
+        }
+
+        formData.append('id_front', idFront);
+        formData.append('id_back', idBack);
+        formData.append('bike_image', bikeImage);
+
+        try {
+            const res = await fetch('/register_driver', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await res.json();
+            alert(result.message);
+            if (res.ok) { window.location.href = '/dashboard.html'; }
+        } catch (e) {
+            alert('❌ فشل الاتصال بالخادم');
+            console.log(e);
+        }
+    });
+</script>
+</body>
+</html>

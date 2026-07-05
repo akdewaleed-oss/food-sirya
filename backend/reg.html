@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب | Food Sirya</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: radial-gradient(circle at top left, #1a0b0e, #0d0a0a 70%, #2c1419);
+            position: relative;
+            overflow: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(212, 175, 55, 0.05), transparent, rgba(212, 175, 55, 0.05), transparent);
+            animation: rotateGlow 20s linear infinite;
+            z-index: 0;
+        }
+        @keyframes rotateGlow {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            right: -100px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15), transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+        .register-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(20, 15, 15, 0.55);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            border-radius: 48px;
+            padding: 45px 35px 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.1) inset;
+            transition: transform 0.3s ease;
+        }
+        .register-card:hover {
+            transform: scale(1.01);
+        }
+        .header-icon {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+        .header-icon span {
+            font-size: 52px;
+            display: inline-block;
+            background: linear-gradient(135deg, #f6e6b0, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.3));
+        }
+        h2 {
+            text-align: center;
+            color: #f5e6c8;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+        }
+        .subtitle {
+            text-align: center;
+            color: rgba(212, 175, 55, 0.6);
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 300;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            padding-bottom: 18px;
+        }
+        .field-group {
+            margin-bottom: 18px;
+        }
+        .field-group label {
+            display: block;
+            color: rgba(245, 230, 200, 0.85);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            margin-bottom: 6px;
+        }
+        .field-group input,
+        .field-group select {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 40px;
+            color: #f5e6c8;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+            backdrop-filter: blur(5px);
+            appearance: none;
+            -webkit-appearance: none;
+        }
+        .field-group input[type="file"] {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(212, 175, 55, 0.3);
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .field-group select option {
+            background: #1a0b0e;
+            color: #f5e6c8;
+        }
+        .field-group input::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+            font-weight: 300;
+            font-size: 14px;
+        }
+        .field-group input:focus,
+        .field-group select:focus {
+            border-color: #d4af37;
+            background: rgba(255, 255, 255, 0.10);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.08);
+        }
+        .btn-gold {
+            width: 100%;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #d4af37, #f6e6b0, #d4af37);
+            border: none;
+            border-radius: 60px;
+            color: #1a0b0e;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.3);
+        }
+        .btn-gold:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px -5px rgba(212, 175, 55, 0.5);
+            letter-spacing: 1.5px;
+        }
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: rgba(212, 175, 55, 0.5);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 4px;
+        }
+        .back-link:hover {
+            color: #f6e6b0;
+            border-bottom-color: #d4af37;
+        }
+        .footer-glow {
+            text-align: center;
+            margin-top: 22px;
+            color: rgba(255, 215, 0, 0.10);
+            font-size: 10px;
+            letter-spacing: 8px;
+        }
+        .sam-hint {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            margin-top: 4px;
+            text-align: right;
+        }
+        .location-preview {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        .pick-btn {
+            background: rgba(212, 175, 55, 0.15);
+            color: #d4af37;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            padding: 10px;
+            border-radius: 40px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .pick-btn:hover {
+            background: rgba(212, 175, 55, 0.25);
+        }
+        .file-hint {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            margin-top: 4px;
+            text-align: right;
+        }
+        @media (max-width: 480px) {
+            .register-card {
+                padding: 30px 20px 30px;
+                border-radius: 32px;
+            }
+            h2 {
+                font-size: 24px;
+            }
+            .header-icon span {
+                font-size: 40px;
+            }
+            .field-group input,
+            .field-group select {
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+            .btn-gold {
+                font-size: 16px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="header-icon"><span>✨</span></div>
+        <h2>إنشاء حساب</h2>
+        <p class="subtitle">✦ انضم إلى منصة الطعام ✦</p>
+
+        <form id="registerForm" enctype="multipart/form-data">
+            <!-- الاسم الكامل -->
+            <div class="field-group">
+                <label>👤 الاسم الكامل</label>
+                <input type="text" placeholder="اكتب اسمك كاملاً" id="fullName" required>
+            </div>
+
+            <!-- اسم الأب -->
+            <div class="field-group">
+                <label>👨‍👦 اسم الأب</label>
+                <input type="text" placeholder="اسم الأب" id="fatherName">
+            </div>
+
+            <!-- رقم الهاتف -->
+            <div class="field-group">
+                <label>📱 رقم الهاتف</label>
+                <input type="tel" placeholder="09xxxxxxxx" id="phone" required>
+            </div>
+
+            <!-- كلمة المرور -->
+            <div class="field-group">
+                <label>🔒 كلمة المرور</label>
+                <input type="password" placeholder="********" id="password" required>
+            </div>
+
+            <!-- تأكيد كلمة المرور -->
+            <div class="field-group">
+                <label>✅ تأكيد كلمة المرور</label>
+                <input type="password" placeholder="********" id="confirmPassword" required>
+            </div>
+
+            <!-- البريد الإلكتروني -->
+            <div class="field-group">
+                <label>📧 البريد الإلكتروني (للتأكيد)</label>
+                <input type="email" placeholder="example@gmail.com" id="email">
+            </div>
+
+            <!-- نوع الحساب -->
+            <div class="field-group">
+                <label>🏷️ نوع الحساب</label>
+                <select id="role">
+                    <option value="user">👤 مستخدم عادي</option>
+                    <option value="seller">🛒 بائع (مطعم/مقهى)</option>
+                </select>
+            </div>
+
+            <!-- رقم سام كاش (للبائع) -->
+            <div class="field-group" id="samField" style="display:none;">
+                <label>💳 رقم سام كاش (للتاجر)</label>
+                <input type="tel" placeholder="09xxxxxxxx" id="samPhone">
+                <div class="sam-hint">📌 سيظهر للمشتري عند الدفع</div>
+            </div>
+
+            <!-- ===== حقول المطعم (تظهر للبائع فقط) ===== -->
+            <div id="restaurantFields" style="display:none;">
+                <div class="field-group">
+                    <label>🏪 اسم المطعم/المقهى</label>
+                    <input type="text" placeholder="مثل: مطعم حلب القديم" id="restaurantName">
+                </div>
+                <div class="field-group">
+                    <label>📍 عنوان المطعم</label>
+                    <input type="text" placeholder="العنوان التفصيلي" id="restaurantAddress">
+                </div>
+                <div class="field-group">
+                    <label>🖼️ صورة المطعم (اختياري)</label>
+                    <input type="file" id="restaurantImage" accept="image/*">
+                    <div class="file-hint">يُفضل صورة 500×300 بكسل</div>
+                </div>
+                <div class="field-group">
+                    <label>🗺️ موقع المطعم (اختر من الخريطة)</label>
+                    <button type="button" class="pick-btn" id="pickLocationBtn">📍 اختيار الموقع الحالي</button>
+                    <input type="hidden" id="restaurantLat" value="0">
+                    <input type="hidden" id="restaurantLng" value="0">
+                    <div class="location-preview" id="locationPreview">⚠️ لم يتم اختيار موقع بعد</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-gold" id="submitBtn">🚀 إنشاء الحساب</button>
+        </form>
+
+        <a href="app.html" class="back-link">← العودة للصفحة الرئيسية</a>
+        <div class="footer-glow">✦ ✦ ✦</div>
+    </div>
+
+    <script>
+        // ===== إظهار/إخفاء حقول المطعم وسام كاش =====
+        document.getElementById('role').addEventListener('change', function() {
+            const isSeller = this.value === 'seller';
+            document.getElementById('restaurantFields').style.display = isSeller ? 'block' : 'none';
+            document.getElementById('samField').style.display = isSeller ? 'block' : 'none';
+        });
+
+        // ===== اختيار الموقع عبر GPS =====
+        document.getElementById('pickLocationBtn').addEventListener('click', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(pos) {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        document.getElementById('restaurantLat').value = lat;
+                        document.getElementById('restaurantLng').value = lng;
+                        document.getElementById('locationPreview').innerHTML =
+                            `✅ الموقع المختار: (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
+                        if (confirm('هل تريد فتح خريطة لضبط الموقع بدقة؟')) {
+                            window.open(`https://www.openstreetmap.org/#map=18/${lat}/${lng}`, '_blank');
+                        }
+                    },
+                    function(err) {
+                        alert('فشل الحصول على الموقع: ' + err.message);
+                    }
+                );
+            } else {
+                alert('جهازك لا يدعم GPS');
+            }
+        });
+
+        // ===== إرسال النموذج =====
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const full_name = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const role = document.getElementById('role').value;
+            const sam_phone = document.getElementById('samPhone').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const restaurant_name = document.getElementById('restaurantName').value.trim();
+            const restaurant_address = document.getElementById('restaurantAddress').value.trim();
+            const restaurant_lat = parseFloat(document.getElementById('restaurantLat').value) || 0;
+            const restaurant_lng = parseFloat(document.getElementById('restaurantLng').value) || 0;
+            const restaurant_image = document.getElementById('restaurantImage').files[0];
+
+            // التحقق من الحقول المطلوبة
+            if (!full_name || !phone || !password) {
+                alert('❌ الرجاء تعبئة جميع الحقول المطلوبة');
+                return;
+            }
+            if (password !== confirm) {
+                alert('❌ كلمة المرور وتأكيدها غير متطابقتين');
+                return;
+            }
+
+            // تجهيز البيانات للإرسال
+            const formData = new FormData();
+            formData.append('full_name', full_name);
+            formData.append('phone', phone);
+            formData.append('password', password);
+            formData.append('role', role);
+            formData.append('sam_phone', sam_phone);
+            formData.append('email', email);
+            formData.append('restaurant_name', restaurant_name);
+            formData.append('restaurant_address', restaurant_address);
+            formData.append('restaurant_lat', restaurant_lat);
+            formData.append('restaurant_lng', restaurant_lng);
+            if (restaurant_image) {
+                formData.append('restaurant_image', restaurant_image);
+            }
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert(result.message);
+                    if (result.redirect) {
+                        window.location.href = result.redirect;
+                    }
+                } else {
+                    alert('❌ ' + (result.message || 'حدث خطأ أثناء التسجيل'));
+                }
+            } catch (error) {
+                alert('❌ فشل الاتصال بالخادم');
+                console.error('خطأ:', error);
+            }
+        });
+    </script>
+</body>
+</html>
